@@ -79,6 +79,7 @@
     `button${cls}`,
     `a${cls}`,
     `input[type="submit"]${cls}`,
+    `input[type="reset"]${cls}`,
     `input[type="button"]${cls}`
   ]).join(', ');
 
@@ -163,12 +164,21 @@
     return soundPresets.range.volume * progress;
   }
 
+  // Tooltips and popovers only play their open sound on click when click is one of their
+  // triggers (popovers default to click, tooltips to hover and focus).
+  function opensOverlayOnClick(element) {
+    const toggle = element.getAttribute('data-bs-toggle');
+    if (toggle !== 'tooltip' && toggle !== 'popover') {return false;}
+    const trigger = element.getAttribute('data-bs-trigger') || (toggle === 'popover' ? 'click' : 'hover focus');
+    return trigger.split(/\s+/).includes('click');
+  }
+
   function hasSemanticBootstrapSoundTrigger(element) {
-    return Boolean(
-      element && element.matches &&
+    if (!element || !element.matches) {return false;}
+    return (
       element.matches(
-        '[data-bs-toggle="collapse"], [data-bs-toggle="dialog"], [data-bs-toggle="drawer"], [data-bs-toggle="menu"], [data-bs-toggle="popover"], [data-bs-toggle="tooltip"], [data-bs-toggle="tab"], [data-bs-toggle="combobox"], [data-bs-toggle="datepicker"], [data-bs-toggle="toggler"]'
-      )
+        '[data-bs-toggle="collapse"], [data-bs-toggle="dialog"], [data-bs-toggle="drawer"], [data-bs-toggle="menu"], [data-bs-toggle="tab"], [data-bs-toggle="combobox"], [data-bs-toggle="datepicker"], [data-bs-toggle="toggler"]'
+      ) || opensOverlayOnClick(element)
     );
   }
 
@@ -214,11 +224,21 @@
     if (ind) {playSound('click', ind);}
   }, true);
 
-  // Collapse – show/hide
+  // Collapse – show/hide. Showing an item of an accordion (data-bs-parent) hides the open item
+  // straight away; only the opening item plays a sound so the two don't overlap.
+  let collapseShowingParent = null;
   document.addEventListener('show.bs.collapse', function (e) {
+    const parent = e.target.getAttribute && e.target.getAttribute('data-bs-parent');
+    if (parent) {
+      collapseShowingParent = parent;
+      setTimeout(function () {
+        collapseShowingParent = null;
+      }, 0);
+    }
     playSound('expand', getTriggerFromTarget(e.target, '[data-bs-toggle="collapse"]') || e.target);
   });
   document.addEventListener('hide.bs.collapse', function (e) {
+    if (collapseShowingParent && e.target.getAttribute && e.target.getAttribute('data-bs-parent') === collapseShowingParent) {return;}
     playSound('collapse', getTriggerFromTarget(e.target, '[data-bs-toggle="collapse"]') || e.target);
   });
 
