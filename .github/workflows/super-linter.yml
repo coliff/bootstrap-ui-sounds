@@ -5,6 +5,10 @@ on:
   pull_request:
     branches:
       - main
+    paths-ignore:
+      - "**/*.png"
+      - "**/*.ico"
+      - "LICENSE"
 
 concurrency:
   group: super-linter-${{ github.event.pull_request.number || github.ref }}
@@ -16,6 +20,7 @@ jobs:
   lint:
     name: Lint Code Base
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     if: >-
       ${{ github.actor != 'dependabot[bot]'
       && github.event.pull_request.draft == false }}
@@ -34,11 +39,8 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Install dependencies
-        run: npm install
-
       - name: Run Super-Linter
-        uses: super-linter/super-linter@2da136927bd4a73596db63044b504547c62cb854 # v9.0.0
+        uses: super-linter/super-linter/slim@2da136927bd4a73596db63044b504547c62cb854 # v9.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           LINTER_RULES_PATH: ./

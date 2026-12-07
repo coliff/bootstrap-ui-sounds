@@ -4,8 +4,18 @@ name: "CodeQL"
 on:
   push:
     branches: [main]
+    paths:
+      - "**/*.js"
+      - "**/*.mjs"
+      - "**/*.html"
+      - ".github/workflows/codeql-analysis.yml"
   pull_request:
     branches: [main]
+    paths:
+      - "**/*.js"
+      - "**/*.mjs"
+      - "**/*.html"
+      - ".github/workflows/codeql-analysis.yml"
   workflow_dispatch:
 
 concurrency:
@@ -19,6 +29,7 @@ jobs:
   analyze:
     name: Analyze
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     if: >-
       ${{ github.repository == 'coliff/bootstrap-ui-sounds'
       && github.actor != 'dependabot[bot]'
